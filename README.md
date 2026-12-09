@@ -24,3 +24,4 @@ pip install -r requirements.txt
 # 2. 运行自动化测试（默认开启仿真模式，连接真实仪器请在 main.py 中修改 sim_mode=False）
 python main.py
 ```
+# Tested on Python 3.11
