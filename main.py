@@ -27,8 +27,8 @@ class PowerAutomatedTester:
         self.spec = {
             "vout_nominal": 5.0,     # 标称输出电压 5.0V
             "vout_tolerance": 0.03,  # 允许电压精度偏差 ±3% (4.85V ~ 5.15V)
-            "max_ripple_mv": 50.0,   # 最大允许输出纹波 50mVpp
-            "min_efficiency": 85.0   # 最低转换效率要求 85%
+            "max_ripple_mv": 35.0,   # 最大允许输出纹波 35mVpp
+            "min_efficiency": 90.0   # 最低转换效率要求 90%
         }
         self.records = []
 
@@ -118,6 +118,16 @@ class PowerAutomatedTester:
             self.psu.close()
             self.eload.close()
             self.scope.close()
+    def calculate_load_regulation(self):
+     """计算每个输入电压下的负载调整率 (Load Regulation)"""
+     df = pd.DataFrame(self.records)
+     print("\n---------------- 负载调整率 (Load Regulation) 汇总 ----------------")
+     for vin, group in df.groupby("设定Vin(V)"):
+         v_light = group["实测Vout(V)"].max()  # 轻载时的最高输出电压
+         v_heavy = group["实测Vout(V)"].min()  # 满载时的最低输出电压
+         load_reg = ((v_light - v_heavy) / self.spec["vout_nominal"]) * 100.0
+         print(f"输入 Vin = {vin:4.1f}V | 轻载电压={v_light:.4f}V, 满载电压={v_heavy:.4f}V -> 负载调整率 = {load_reg:.3f}%")
+
 
     def generate_reports(self):
         """生成 Excel 测试报表与 Matplotlib 性能曲线图"""
@@ -160,4 +170,5 @@ if __name__ == "__main__":
         vin_list=[9.0, 12.0, 24.0],
         iout_list=[0.2, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0]
     )
+    ate.calculate_load_regulation()
     ate.generate_reports()
